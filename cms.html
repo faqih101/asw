@@ -1,0 +1,1975 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CMS Admin — Djaloe Coffee Roastery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── Variables ─── */
+    :root {
+      --bg:        #1a1208;
+      --bg2:       #231808;
+      --surface:   #2e1f0e;
+      --surface2:  #3a2714;
+      --border:    #4d3520;
+      --border2:   #5e4228;
+      --primary:   #c78c3a;
+      --primary-d: #a06e26;
+      --primary-l: #e0ab60;
+      --text:      #f0e2c8;
+      --text-muted:#a08060;
+      --text-dim:  #6b4f32;
+      --success:   #4caf7a;
+      --danger:    #e05050;
+      --warning:   #d4a030;
+      --radius:    6px;
+      --font:      'Inter', sans-serif;
+      --serif:     'Playfair Display', serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Grain overlay */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.025;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+      background-size: 128px 128px;
+    }
+
+    /* ─── Layout ─── */
+    .layout { display: flex; min-height: 100vh; }
+
+    /* ─── Sidebar ─── */
+    .sidebar {
+      width: 240px;
+      flex-shrink: 0;
+      background: var(--bg2);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      z-index: 100;
+      overflow-y: auto;
+    }
+    .sidebar-logo {
+      padding: 1.5rem 1.25rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar-logo-mark {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.375rem;
+    }
+    .logo-mark-text {
+      font-family: var(--serif);
+      font-size: 0.95rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+    .logo-mark-star { color: var(--primary); font-size: 0.6rem; }
+    .sidebar-badge {
+      display: inline-block;
+      background: color-mix(in srgb, var(--primary) 15%, transparent);
+      color: var(--primary);
+      border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+      font-size: 0.5625rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      padding: 0.2rem 0.5rem;
+      border-radius: 2px;
+    }
+
+    .sidebar-nav { padding: 1rem 0.75rem; flex: 1; }
+    .sidebar-section-label {
+      font-size: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.3em;
+      color: var(--text-dim);
+      padding: 0.75rem 0.5rem 0.375rem;
+      margin-top: 0.5rem;
+    }
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      padding: 0.6rem 0.75rem;
+      border-radius: var(--radius);
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+      font-family: var(--font);
+      letter-spacing: 0.01em;
+    }
+    .sidebar-link:hover { background: var(--surface); color: var(--text); }
+    .sidebar-link.active { background: color-mix(in srgb, var(--primary) 12%, transparent); color: var(--primary); }
+    .sidebar-link svg { width: 14px; height: 14px; flex-shrink: 0; opacity: 0.7; }
+    .sidebar-link.active svg { opacity: 1; }
+
+    .sidebar-footer {
+      padding: 1rem 1.25rem;
+      border-top: 1px solid var(--border);
+    }
+    .sidebar-preview-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      width: 100%;
+      padding: 0.625rem;
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      color: var(--text-muted);
+      border-radius: var(--radius);
+      font-size: 0.75rem;
+      font-family: var(--font);
+      cursor: pointer;
+      transition: all 0.15s;
+      text-decoration: none;
+    }
+    .sidebar-preview-btn:hover { background: var(--surface2); color: var(--text); border-color: var(--primary); }
+
+    /* ─── Main Content ─── */
+    .main {
+      margin-left: 240px;
+      flex: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ─── Topbar ─── */
+    .topbar {
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      padding: 0.875rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .topbar-title {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: 0.04em;
+    }
+    .topbar-subtitle { font-size: 0.6875rem; color: var(--text-muted); margin-top: 0.1rem; }
+    .topbar-actions { display: flex; align-items: center; gap: 0.625rem; }
+
+    /* ─── Buttons ─── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius);
+      font-size: 0.75rem;
+      font-family: var(--font);
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s;
+      letter-spacing: 0.02em;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #1a1208;
+    }
+    .btn-primary:hover { background: var(--primary-l); }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border2);
+    }
+    .btn-secondary:hover { background: var(--surface2); border-color: var(--primary); }
+    .btn-danger {
+      background: color-mix(in srgb, var(--danger) 12%, transparent);
+      color: var(--danger);
+      border-color: color-mix(in srgb, var(--danger) 30%, transparent);
+    }
+    .btn-danger:hover { background: color-mix(in srgb, var(--danger) 20%, transparent); }
+    .btn-sm { padding: 0.375rem 0.75rem; font-size: 0.6875rem; }
+    .btn-xs { padding: 0.25rem 0.5rem; font-size: 0.625rem; }
+    .btn svg { width: 13px; height: 13px; }
+
+    /* ─── Content Area ─── */
+    .content { padding: 2rem; flex: 1; }
+    .content-section { display: none; }
+    .content-section.active { display: block; }
+
+    /* ─── Cards ─── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .card-title { font-size: 0.8125rem; font-weight: 600; color: var(--text); }
+    .card-subtitle { font-size: 0.6875rem; color: var(--text-muted); margin-top: 0.2rem; }
+    .card-body { padding: 1.25rem; }
+
+    /* ─── Form Elements ─── */
+    .form-group { margin-bottom: 1rem; }
+    .form-label {
+      display: block;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 0.375rem;
+    }
+    .form-input, .form-textarea, .form-select {
+      width: 100%;
+      padding: 0.5625rem 0.75rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 0.8125rem;
+      transition: border-color 0.15s;
+      outline: none;
+    }
+    .form-input:focus, .form-textarea:focus, .form-select:focus {
+      border-color: var(--primary);
+    }
+    .form-textarea { min-height: 80px; resize: vertical; line-height: 1.6; }
+    .form-select option { background: var(--bg2); }
+    .form-hint { font-size: 0.625rem; color: var(--text-dim); margin-top: 0.3rem; }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+
+    /* ─── Stats Overview ─── */
+    .stats-overview {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .stat-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--primary);
+      opacity: 0.5;
+    }
+    .stat-card-value {
+      font-family: var(--serif);
+      font-size: 1.75rem;
+      color: var(--primary);
+      line-height: 1;
+      margin-bottom: 0.25rem;
+    }
+    .stat-card-label { font-size: 0.625rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.15em; }
+
+    /* ─── Product List ─── */
+    .product-list { display: flex; flex-direction: column; gap: 0.625rem; }
+    .product-list-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      transition: border-color 0.15s;
+    }
+    .product-list-item:hover { border-color: var(--border2); }
+    .product-list-num {
+      font-family: var(--serif);
+      font-size: 1rem;
+      color: var(--text-dim);
+      width: 2rem;
+      flex-shrink: 0;
+    }
+    .product-list-icon {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 4px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.125rem;
+      flex-shrink: 0;
+    }
+    .product-list-info { flex: 1; min-width: 0; }
+    .product-list-name { font-size: 0.875rem; font-weight: 600; color: var(--text); }
+    .product-list-origin { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.1rem; }
+    .product-list-actions { display: flex; gap: 0.375rem; flex-shrink: 0; }
+    .roast-badge {
+      display: inline-block;
+      font-size: 0.5625rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      padding: 0.2rem 0.5rem;
+      border-radius: 2px;
+      font-weight: 600;
+    }
+    .roast-light    { background: rgba(255,220,100,0.12); color: #d4b84a; border: 1px solid rgba(255,220,100,0.2); }
+    .roast-medium   { background: rgba(200,140,60,0.12);  color: #c48c3c; border: 1px solid rgba(200,140,60,0.2); }
+    .roast-medium-dark { background: rgba(180,100,40,0.12); color: #b46430; border: 1px solid rgba(180,100,40,0.2); }
+    .roast-dark     { background: rgba(120,60,20,0.15);   color: #9a5028; border: 1px solid rgba(120,60,20,0.3); }
+
+    /* ─── Testimonial List ─── */
+    .testimonial-list { display: flex; flex-direction: column; gap: 0.625rem; }
+    .testimonial-list-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+      transition: border-color 0.15s;
+    }
+    .testimonial-list-item:hover { border-color: var(--border2); }
+    .tl-avatar {
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: 50%;
+      background: color-mix(in srgb, var(--primary) 15%, transparent);
+      border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--serif);
+      font-size: 0.875rem;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+    .tl-info { flex: 1; min-width: 0; }
+    .tl-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.375rem; }
+    .tl-name { font-size: 0.8125rem; font-weight: 600; color: var(--text); }
+    .tl-loc { font-size: 0.6875rem; color: var(--text-muted); }
+    .tl-review { font-size: 0.75rem; color: var(--text-muted); line-height: 1.6; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .tl-actions { display: flex; gap: 0.375rem; flex-shrink: 0; }
+
+    /* ─── Hero/About edit ─── */
+    .section-edit-tabs {
+      display: flex;
+      gap: 0.25rem;
+      margin-bottom: 1.5rem;
+    }
+    .tab-btn {
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius);
+      font-size: 0.75rem;
+      font-family: var(--font);
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      transition: all 0.15s;
+    }
+    .tab-btn.active {
+      background: color-mix(in srgb, var(--primary) 12%, transparent);
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 30%, transparent);
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* ─── Modal ─── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      display: none;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 8px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 85vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.5);
+    }
+    .modal-header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      background: var(--surface);
+      z-index: 1;
+    }
+    .modal-title { font-size: 0.9375rem; font-weight: 600; color: var(--text); }
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 0.25rem;
+      font-size: 1.25rem;
+      line-height: 1;
+    }
+    .modal-close:hover { color: var(--text); }
+    .modal-body { padding: 1.5rem; }
+    .modal-footer {
+      padding: 1rem 1.5rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.625rem;
+    }
+
+    /* ─── Toast ─── */
+    .toast-container {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      z-index: 9000;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .toast {
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius);
+      padding: 0.75rem 1rem;
+      font-size: 0.8125rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+      animation: toastIn 0.25s ease;
+      min-width: 240px;
+    }
+    @keyframes toastIn {
+      from { transform: translateY(16px) scale(0.97); opacity: 0; }
+      to   { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .toast.success { border-color: color-mix(in srgb, var(--success) 40%, transparent); }
+    .toast.success .toast-icon { color: var(--success); }
+    .toast.error { border-color: color-mix(in srgb, var(--danger) 40%, transparent); }
+    .toast.error .toast-icon { color: var(--danger); }
+    .toast-icon { font-size: 1rem; flex-shrink: 0; }
+
+    /* ─── Export Section ─── */
+    .export-card {
+      background: color-mix(in srgb, var(--primary) 6%, transparent);
+      border: 1px solid color-mix(in srgb, var(--primary) 25%, transparent);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+    }
+    .export-preview {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      font-family: 'Courier New', monospace;
+      font-size: 0.6875rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      max-height: 200px;
+      overflow-y: auto;
+      margin-top: 1rem;
+      white-space: pre-wrap;
+    }
+
+    /* ─── Contact Edit ─── */
+    .contact-fields { display: flex; flex-direction: column; gap: 1rem; }
+
+    /* ─── Section Header ─── */
+    .section-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+    .section-header-title { font-size: 1rem; font-weight: 700; color: var(--text); margin-bottom: 0.25rem; }
+    .section-header-sub { font-size: 0.75rem; color: var(--text-muted); }
+
+    /* ─── Empty state ─── */
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1.5rem;
+      color: var(--text-muted);
+      font-size: 0.8125rem;
+    }
+    .empty-state-icon { font-size: 2rem; margin-bottom: 0.75rem; opacity: 0.5; }
+
+    /* ─── Notes tags input ─── */
+    .tags-input-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.375rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.375rem 0.5rem;
+      min-height: 40px;
+      cursor: text;
+    }
+    .tags-input-wrap:focus-within { border-color: var(--primary); }
+    .tag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      background: color-mix(in srgb, var(--primary) 12%, transparent);
+      color: var(--primary);
+      border: 1px solid color-mix(in srgb, var(--primary) 25%, transparent);
+      border-radius: 3px;
+      padding: 0.15rem 0.375rem;
+      font-size: 0.6875rem;
+      font-weight: 500;
+    }
+    .tag-chip-remove { cursor: pointer; opacity: 0.6; font-size: 0.75rem; line-height: 1; }
+    .tag-chip-remove:hover { opacity: 1; }
+    .tags-input {
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 0.8125rem;
+      flex: 1;
+      min-width: 80px;
+      padding: 0.1rem 0;
+    }
+
+    /* ─── Drag Handle ─── */
+    .drag-handle {
+      cursor: grab;
+      color: var(--text-dim);
+      padding: 0.25rem;
+      display: flex;
+      align-items: center;
+    }
+    .drag-handle:active { cursor: grabbing; }
+    .drag-handle svg { width: 12px; height: 12px; }
+
+    /* ─── Stars ─── */
+    .stars-input { display: flex; gap: 0.25rem; }
+    .star-btn {
+      background: none; border: none; cursor: pointer;
+      font-size: 1.125rem;
+      color: var(--text-dim);
+      transition: color 0.1s;
+      padding: 0;
+    }
+    .star-btn.lit { color: #f59e0b; }
+    .star-btn:hover { color: #f59e0b; }
+
+    /* ─── Section divider ─── */
+    .divider { border: none; border-top: 1px solid var(--border); margin: 1.25rem 0; }
+
+    /* ─── Checklist inline ─── */
+    .inline-check { display: flex; align-items: center; gap: 0.5rem; font-size: 0.8125rem; color: var(--text-muted); }
+    .inline-check input { accent-color: var(--primary); width: 14px; height: 14px; }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 900px) {
+      .stats-overview { grid-template-columns: repeat(2, 1fr); }
+      .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 700px) {
+      .sidebar { width: 200px; }
+      .main { margin-left: 200px; }
+      .stats-overview { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-mark">
+        <span class="logo-mark-text">Djaloe</span>
+        <span class="logo-mark-star">✦</span>
+        <span class="logo-mark-text">Coffee</span>
+      </div>
+      <span class="sidebar-badge">Admin CMS</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-label">Overview</div>
+      <button class="sidebar-link active" onclick="navigate('dashboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </button>
+
+      <div class="sidebar-section-label">Konten</div>
+      <button class="sidebar-link" onclick="navigate('hero')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        Hero & Stats
+      </button>
+      <button class="sidebar-link" onclick="navigate('about')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        About
+      </button>
+      <button class="sidebar-link" onclick="navigate('products')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+        Products / Origins
+      </button>
+      <button class="sidebar-link" onclick="navigate('testimonials')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+        Testimonials
+      </button>
+      <button class="sidebar-link" onclick="navigate('contact')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.84a19.79 19.79 0 01-3.07-8.68A2 2 0 012 1h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 8.1a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+        Contact
+      </button>
+
+      <div class="sidebar-section-label">Lainnya</div>
+      <button class="sidebar-link" onclick="navigate('export')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export & Deploy
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <a href="index.html" target="_blank" class="sidebar-preview-btn">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        Preview Website
+      </a>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div>
+        <div class="topbar-title" id="topbarTitle">Dashboard</div>
+        <div class="topbar-subtitle" id="topbarSubtitle">Selamat datang di Djaloe CMS</div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-secondary btn-sm" onclick="resetToDefault()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          Reset
+        </button>
+        <button class="btn btn-primary btn-sm" onclick="saveAllData()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          Simpan
+        </button>
+      </div>
+    </div>
+
+    <!-- CONTENT AREA -->
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="content-section active" id="section-dashboard">
+        <div class="stats-overview">
+          <div class="stat-card">
+            <div class="stat-card-value" id="dash-products-count">6</div>
+            <div class="stat-card-label">Total Products</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-value" id="dash-testimonials-count">6</div>
+            <div class="stat-card-label">Testimonials</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-value" id="dash-stats-count">3</div>
+            <div class="stat-card-label">Hero Stats</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-value">✓</div>
+            <div class="stat-card-label">Auto-saved</div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Quick Actions</div>
+                <div class="card-subtitle">Aksi cepat yang sering digunakan</div>
+              </div>
+            </div>
+            <div class="card-body" style="display:flex;flex-direction:column;gap:0.625rem;">
+              <button class="btn btn-secondary" style="width:100%;justify-content:flex-start;" onclick="navigate('products');openProductModal()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Tambah Product Baru
+              </button>
+              <button class="btn btn-secondary" style="width:100%;justify-content:flex-start;" onclick="navigate('testimonials');openTestimonialModal()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Tambah Testimonial Baru
+              </button>
+              <button class="btn btn-secondary" style="width:100%;justify-content:flex-start;" onclick="navigate('export')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Export script.js
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Panduan Penggunaan</div>
+                <div class="card-subtitle">Cara update website</div>
+              </div>
+            </div>
+            <div class="card-body">
+              <ol style="padding-left:1rem;display:flex;flex-direction:column;gap:0.5rem;font-size:0.8125rem;color:var(--text-muted);line-height:1.6;">
+                <li>Edit konten di menu sebelah kiri</li>
+                <li>Klik <strong style="color:var(--primary)">Simpan</strong> setelah selesai</li>
+                <li>Pergi ke menu <strong style="color:var(--primary)">Export & Deploy</strong></li>
+                <li>Klik <strong style="color:var(--primary)">Download script.js</strong></li>
+                <li>Replace file <code style="background:var(--surface2);padding:0.1rem 0.3rem;border-radius:3px;font-size:0.75rem;">script.js</code> lama di folder website</li>
+                <li>Reload browser — selesai! ✓</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Produk Terkini</div>
+          </div>
+          <div class="card-body">
+            <div class="product-list" id="dash-product-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HERO -->
+      <div class="content-section" id="section-hero">
+        <div class="section-header">
+          <div>
+            <div class="section-header-title">Hero & Stats</div>
+            <div class="section-header-sub">Edit bagian hero dan statistik di halaman utama</div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Hero Text</div></div>
+            <div class="card-body">
+              <div class="form-group">
+                <label class="form-label">Badge — Est. Year</label>
+                <input type="text" class="form-input" id="hero-est" placeholder="2019" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Badge — Subtitle 1</label>
+                <input type="text" class="form-input" id="hero-badge1" placeholder="Specialty Roastery" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Badge — Subtitle 2</label>
+                <input type="text" class="form-input" id="hero-badge2" placeholder="Bintaro" />
+              </div>
+              <hr class="divider">
+              <div class="form-group">
+                <label class="form-label">H1 — Baris 1</label>
+                <input type="text" class="form-input" id="hero-h1-1" placeholder="The Art of" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">H1 — Baris 2 (Italic)</label>
+                <input type="text" class="form-input" id="hero-h1-2" placeholder="Perfect" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">H1 — Baris 3</label>
+                <input type="text" class="form-input" id="hero-h1-3" placeholder="Coffee." />
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div class="card-title">Hero Stats</div></div>
+            <div class="card-body">
+              <div id="hero-stats-list" style="display:flex;flex-direction:column;gap:1rem;"></div>
+              <hr class="divider">
+              <div class="form-group">
+                <label class="form-label">Watermark Text</label>
+                <input type="text" class="form-input" id="hero-watermark" placeholder="Cintai Produk Lokal" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ABOUT -->
+      <div class="content-section" id="section-about">
+        <div class="section-header">
+          <div>
+            <div class="section-header-title">About Section</div>
+            <div class="section-header-sub">Edit konten bagian "About" tentang roastery</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body" style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;">
+            <div>
+              <div class="form-group">
+                <label class="form-label">Judul H2 — Baris 1</label>
+                <input type="text" class="form-input" id="about-h2-1" placeholder="A Love Letter to" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Judul H2 — Baris 2 (Italic)</label>
+                <input type="text" class="form-input" id="about-h2-2" placeholder="Indonesian Soil" />
+              </div>
+              <hr class="divider">
+              <div class="form-group">
+                <label class="form-label">Paragraf 1</label>
+                <textarea class="form-textarea" id="about-p1" style="min-height:100px;"></textarea>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Paragraf 2</label>
+                <textarea class="form-textarea" id="about-p2" style="min-height:100px;"></textarea>
+              </div>
+            </div>
+            <div>
+              <div class="form-group">
+                <label class="form-label">Pull Quote</label>
+                <textarea class="form-textarea" id="about-pullquote" style="min-height:80px;"></textarea>
+              </div>
+              <hr class="divider">
+              <div class="form-group">
+                <label class="form-label">Caption Gambar</label>
+                <input type="text" class="form-input" id="about-caption" placeholder="Est. 2019 · Bintaro, Indonesia" />
+              </div>
+              <hr class="divider">
+              <div class="form-group">
+                <label class="form-label">Tags (Vintage Tags)</label>
+                <div class="form-hint" style="margin-bottom:0.5rem;">Ketik dan tekan Enter/comma untuk tambah tag</div>
+                <div class="tags-input-wrap" id="about-tags-wrap">
+                  <input type="text" class="tags-input" id="about-tags-input" placeholder="Tambah tag..." />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRODUCTS -->
+      <div class="content-section" id="section-products">
+        <div class="section-header">
+          <div>
+            <div class="section-header-title">Products / Origins</div>
+            <div class="section-header-sub">Kelola daftar produk kopi yang ditampilkan di website</div>
+          </div>
+          <button class="btn btn-primary" onclick="openProductModal()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Tambah Produk
+          </button>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Daftar Produk</div>
+              <div class="card-subtitle">Drag untuk reorder urutan tampilan</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="product-list" id="products-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TESTIMONIALS -->
+      <div class="content-section" id="section-testimonials">
+        <div class="section-header">
+          <div>
+            <div class="section-header-title">Testimonials</div>
+            <div class="section-header-sub">Kelola ulasan pelanggan yang ditampilkan di website</div>
+          </div>
+          <button class="btn btn-primary" onclick="openTestimonialModal()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Tambah Testimonial
+          </button>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <div class="testimonial-list" id="testimonials-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONTACT -->
+      <div class="content-section" id="section-contact">
+        <div class="section-header">
+          <div>
+            <div class="section-header-title">Contact & Links</div>
+            <div class="section-header-sub">Edit informasi kontak, sosial media, dan toko online</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Informasi Kontak</div></div>
+            <div class="card-body">
+              <div class="form-group">
+                <label class="form-label">Nomor WhatsApp (sertakan kode negara)</label>
+                <input type="text" class="form-input" id="contact-wa" placeholder="6287872639755" />
+                <div class="form-hint">Format: 628xxx tanpa + atau spasi</div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Teks WhatsApp Button</label>
+                <input type="text" class="form-input" id="contact-wa-label" placeholder="+62 878 7263 9755" />
+              </div>
+              <hr class="divider">
+              <div class="form-group">
+                <label class="form-label">Alamat / Lokasi</label>
+                <input type="text" class="form-input" id="contact-address" placeholder="Bintaro, Tangerang Selatan, Indonesia" />
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Social Media & Toko</div></div>
+            <div class="card-body">
+              <div class="form-group">
+                <label class="form-label">Link Instagram</label>
+                <input type="url" class="form-input" id="contact-instagram" placeholder="https://instagram.com/..." />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Link TikTok</label>
+                <input type="url" class="form-input" id="contact-tiktok" placeholder="https://tiktok.com/@..." />
+              </div>
+              <hr class="divider">
+              <div class="form-group">
+                <label class="form-label">Link Tokopedia</label>
+                <input type="url" class="form-input" id="contact-tokopedia" placeholder="https://tokopedia.com/..." />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Link TikTok Shop</label>
+                <input type="url" class="form-input" id="contact-tiktokshop" placeholder="https://..." />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Link GoFood</label>
+                <input type="url" class="form-input" id="contact-gofood" placeholder="https://gofood.link/..." />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Link Linktree / Website Lainnya</label>
+                <input type="url" class="form-input" id="contact-linktree" placeholder="https://linktr.ee/..." />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXPORT -->
+      <div class="content-section" id="section-export">
+        <div class="section-header">
+          <div>
+            <div class="section-header-title">Export & Deploy</div>
+            <div class="section-header-sub">Download file yang sudah diupdate dan replace di folder website kamu</div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;">
+          <div class="export-card">
+            <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem;">
+              <div style="font-size:1.5rem;">📦</div>
+              <div>
+                <div style="font-weight:700;font-size:0.9375rem;color:var(--text);">Download script.js</div>
+                <div style="font-size:0.75rem;color:var(--text-muted);">File JavaScript utama dengan data terbaru</div>
+              </div>
+            </div>
+            <p style="font-size:0.8125rem;color:var(--text-muted);line-height:1.65;margin-bottom:1rem;">
+              Download file <code style="background:rgba(200,140,60,0.15);padding:0.1rem 0.3rem;border-radius:3px;font-size:0.75rem;color:var(--primary);">script.js</code> yang sudah berisi semua data terbaru yang kamu edit di CMS. Ganti file lama dengan file ini.
+            </p>
+            <button class="btn btn-primary" onclick="downloadScriptJS()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Download script.js
+            </button>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div class="card-title">Langkah Deploy</div></div>
+            <div class="card-body">
+              <ol style="padding-left:1.25rem;font-size:0.8125rem;color:var(--text-muted);line-height:1.8;display:flex;flex-direction:column;gap:0.375rem;">
+                <li>Klik <strong style="color:var(--primary)">Download script.js</strong> di sebelah kiri</li>
+                <li>Buka folder project website kamu</li>
+                <li>Hapus atau replace file <code style="background:var(--surface2);padding:0.1rem 0.3rem;border-radius:3px;">script.js</code> lama</li>
+                <li>Paste file baru yang sudah di-download</li>
+                <li>Upload ke hosting / Vercel / Netlify</li>
+                <li>Done! Perubahan langsung live ✓</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Preview script.js</div>
+            <button class="btn btn-secondary btn-sm" onclick="refreshPreview()">Refresh</button>
+          </div>
+          <div class="card-body">
+            <div class="export-preview" id="export-preview">Klik "Refresh" untuk lihat preview...</div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /layout -->
+
+<!-- TOAST -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- PRODUCT MODAL -->
+<div class="modal-overlay" id="productModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="productModalTitle">Tambah Produk</div>
+      <button class="modal-close" onclick="closeModal('productModal')">×</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="product-edit-id" />
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label">Nama Produk *</label>
+          <input type="text" class="form-input" id="pm-name" placeholder="Sumatra Gayo" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">ID (unik, no spasi) *</label>
+          <input type="text" class="form-input" id="pm-id" placeholder="gayo" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Origin / Daerah Asal *</label>
+        <input type="text" class="form-input" id="pm-origin" placeholder="Aceh Tengah, Sumatra" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Deskripsi *</label>
+        <textarea class="form-textarea" id="pm-desc" placeholder="Deskripsi produk..."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Roast Level *</label>
+        <select class="form-select" id="pm-roast">
+          <option value="Light">Light</option>
+          <option value="Medium">Medium</option>
+          <option value="Medium-Dark">Medium-Dark</option>
+          <option value="Dark">Dark</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Flavor Notes</label>
+        <div class="form-hint" style="margin-bottom:0.5rem;">Ketik note dan tekan Enter atau koma</div>
+        <div class="tags-input-wrap" id="pm-notes-wrap">
+          <input type="text" class="tags-input" id="pm-notes-input" placeholder="Tambah note..." />
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('productModal')">Batal</button>
+      <button class="btn btn-primary" onclick="saveProduct()">Simpan Produk</button>
+    </div>
+  </div>
+</div>
+
+<!-- TESTIMONIAL MODAL -->
+<div class="modal-overlay" id="testimonialModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="testimonialModalTitle">Tambah Testimonial</div>
+      <button class="modal-close" onclick="closeModal('testimonialModal')">×</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="testi-edit-id" />
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label">Nama *</label>
+          <input type="text" class="form-input" id="tm-name" placeholder="Budi Santoso" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Lokasi</label>
+          <input type="text" class="form-input" id="tm-location" placeholder="Bintaro, Tansel" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Review *</label>
+        <textarea class="form-textarea" id="tm-review" style="min-height:100px;" placeholder="Tulis ulasan pelanggan..."></textarea>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label">Rating</label>
+          <div class="stars-input" id="tm-stars-input">
+            <button class="star-btn lit" data-val="1" onclick="setStarRating(1)">★</button>
+            <button class="star-btn lit" data-val="2" onclick="setStarRating(2)">★</button>
+            <button class="star-btn lit" data-val="3" onclick="setStarRating(3)">★</button>
+            <button class="star-btn lit" data-val="4" onclick="setStarRating(4)">★</button>
+            <button class="star-btn lit" data-val="5" onclick="setStarRating(5)">★</button>
+          </div>
+          <input type="hidden" id="tm-rating" value="5" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Waktu (misal: "2 minggu lalu")</label>
+          <input type="text" class="form-input" id="tm-date" placeholder="2 minggu lalu" />
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('testimonialModal')">Batal</button>
+      <button class="btn btn-primary" onclick="saveTestimonial()">Simpan Testimonial</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════
+   DJALOE CMS — core data & storage
+   ═══════════════════════════════════════════ */
+
+const STORAGE_KEY = 'djaloe_cms_data';
+
+/* ─── Default Data ─── */
+const DEFAULT_DATA = {
+  hero: {
+    est: '2019',
+    badge1: 'Specialty Roastery',
+    badge2: 'Bintaro',
+    h1_1: 'The Art of',
+    h1_2: 'Perfect',
+    h1_3: 'Coffee.',
+    watermark: 'Cintai Produk Lokal',
+    stats: [
+      { value: '7', label: 'Years Roasting' },
+      { value: '12', label: 'Origins Sourced' },
+      { value: '11K+', label: 'Happy Guests' },
+    ]
+  },
+  about: {
+    h2_1: 'A Love Letter to',
+    h2_2: 'Indonesian Soil',
+    p1: 'Djaloe Coffee Roastery lahir di Bintaro pada tahun 2019 dari kecintaan kami terhadap kekayaan alam Indonesia. Kami percaya bahwa tanah vulkanik Nusantara menyimpan potensi rasa yang tak tertandingi.',
+    p2: 'Sebagai specialty roastery, kami tidak hanya menyangrai biji kopi; kami menceritakan perjalanan panjang dari petani lokal hingga ke cangkir Anda. Setiap batch di-roast dengan presisi untuk menonjolkan karakter unik dari masing-masing daerah.',
+    pullquote: 'Cintai Produk Lokal bukan sekadar slogan, melainkan komitmen kami untuk memajukan industri kopi Tanah Air.',
+    caption: 'Est. 2019 · Bintaro, Indonesia',
+    tags: ['Single Origin', 'House Blend', 'Jasa Roasting', 'Gula Aren']
+  },
+  products: [
+    { id: 'gayo', name: 'Sumatra Gayo', origin: 'Aceh Tengah, Sumatra', description: 'Kopi single origin dengan notes rempah, dark chocolate, dan low acidity. Body yang tebal khas Sumatra.', roastLevel: 'Medium-Dark', notes: ['Dark Chocolate', 'Rempah', 'Earthy'] },
+    { id: 'flores', name: 'Flores Bajawa', origin: 'Ngada, Flores', description: 'Karakteristik floral, karamel, dan sedikit nutty. Aroma yang sangat wangi dengan acidity medium.', roastLevel: 'Medium', notes: ['Floral', 'Karamel', 'Nutty'] },
+    { id: 'temanggung', name: 'Robusta Temanggung', origin: 'Temanggung, Jawa Tengah', description: 'Robusta premium dengan notes tembakau dan dark cocoa. Sangat cocok untuk es kopi susu.', roastLevel: 'Dark', notes: ['Tembakau', 'Dark Cocoa', 'Bold'] },
+    { id: 'toraja', name: 'Toraja Sapan', origin: 'Toraja Utara, Sulawesi', description: 'Profil rasa yang kompleks dengan notes dried fruit, dark berry, dan finish yang panjang. Iconic.', roastLevel: 'Medium', notes: ['Dried Fruit', 'Dark Berry', 'Winey'] },
+    { id: 'java', name: 'Java Preanger', origin: 'Pengalengan, Jawa Barat', description: 'Arabika Java klasik dengan body sedang, notes caramel, citrus ringan, dan acidity yang cerah.', roastLevel: 'Light', notes: ['Caramel', 'Citrus', 'Clean'] },
+    { id: 'bali', name: 'Bali Kintamani', origin: 'Kintamani, Bali', description: 'Ditanam di lereng Gunung Batur. Citrus yang cerah, body ringan, dan aroma bunga yang khas.', roastLevel: 'Light', notes: ['Citrus', 'Floral', 'Bright'] },
+  ],
+  testimonials: [
+    { id: '1', name: 'Budi Santoso', location: 'Bintaro, Tansel', rating: 5, review: 'Kopi Gayo-nya luar biasa! Body-nya tebal, aromanya mantap. Sudah langganan sejak 2020 dan nggak pernah kecewa. Roasting-nya konsisten dan selalu fresh.', date: '2 minggu lalu', initial: 'B' },
+    { id: '2', name: 'Hendra Wijaya', location: 'Serpong, Tansel', rating: 5, review: 'Beli Flores Bajawa untuk pour over di rumah. Aromanya floral banget, acidity-nya pas. Kedai kopi langganan saya selalu stok Djaloe. Highly recommended!', date: '1 bulan lalu', initial: 'H' },
+    { id: '3', name: 'Siti Rahayu', location: 'Pondok Aren, Tansel', rating: 5, review: 'Pesen Toraja Sapan, langsung jatuh cinta. Notes dark berry-nya unik banget. Packaging rapi, pengiriman cepat. Djaloe Coffee memang beda kualitasnya!', date: '3 minggu lalu', initial: 'S' },
+    { id: '4', name: 'Agus Purnomo', location: 'Ciputat, Tansel', rating: 5, review: 'Sudah coba Bali Kintamani dan Java Preanger. Keduanya top. Citrus-nya segar, proses light roast-nya sempurna. Tim Djaloe juga responsif dan informatif.', date: '2 bulan lalu', initial: 'A' },
+    { id: '5', name: 'Rizky Pratama', location: 'BSD City, Tansel', rating: 5, review: 'Robusta Temanggung cocok banget buat campuran espresso kedai saya. Bold, strong, harga bersaing untuk kualitas specialty. Partner terpercaya untuk bisnis kopi!', date: '1 bulan lalu', initial: 'R' },
+    { id: '6', name: 'Dewi Kusuma', location: 'Pamulang, Tansel', rating: 5, review: 'Anak saya yang rekomendasikan Djaloe. Ternyata memang beda rasanya! Gayo Medium Dark-nya cocok sekali dengan selera saya. Enak, tidak pahit berlebihan.', date: '3 minggu lalu', initial: 'D' },
+  ],
+  contact: {
+    wa: '6287872639755',
+    waLabel: '+62 878 7263 9755',
+    address: 'Bintaro, Tangerang Selatan, Indonesia',
+    instagram: 'https://www.instagram.com/djaloecoffeeroastery?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==',
+    tiktok: 'https://www.tiktok.com/@djaloecoffeeroastery1?is_from_webapp=1&sender_device=pc',
+    tokopedia: 'https://tk.tokopedia.com/ZSH5Ws53L/',
+    tiktokshop: 'https://vt.tiktok.com/ZSH5WGEBe/?page=Mall',
+    gofood: 'https://gofood.link/a/Gx3zyyh',
+    linktree: 'https://linktr.ee/Djaloecoffeeroastery',
+  }
+};
+
+/* ─── State ─── */
+let cmsData = {};
+let aboutTags = [];
+let productNotes = [];
+
+/* ─── Load/Save ─── */
+function loadData() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    cmsData = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(DEFAULT_DATA));
+  } catch {
+    cmsData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+  }
+}
+
+function saveData() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(cmsData));
+}
+
+/* ─── Navigation ─── */
+function navigate(section) {
+  // Update sidebar
+  document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+  event && event.currentTarget && event.currentTarget.classList.add('active');
+  document.querySelectorAll('.sidebar-link').forEach(l => {
+    if (l.getAttribute('onclick') && l.getAttribute('onclick').includes(`'${section}'`)) {
+      l.classList.add('active');
+    }
+  });
+
+  // Show section
+  document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById(`section-${section}`);
+  if (el) el.classList.add('active');
+
+  // Topbar
+  const titles = {
+    dashboard: ['Dashboard', 'Selamat datang di Djaloe CMS'],
+    hero: ['Hero & Stats', 'Edit bagian hero dan statistik halaman utama'],
+    about: ['About Section', 'Edit konten tentang roastery'],
+    products: ['Products / Origins', 'Kelola daftar produk kopi'],
+    testimonials: ['Testimonials', 'Kelola ulasan pelanggan'],
+    contact: ['Contact & Links', 'Edit informasi kontak dan sosial media'],
+    export: ['Export & Deploy', 'Download file untuk update website'],
+  };
+  const [title, sub] = titles[section] || ['CMS', ''];
+  document.getElementById('topbarTitle').textContent = title;
+  document.getElementById('topbarSubtitle').textContent = sub;
+
+  // Render section
+  if (section === 'hero') renderHeroForm();
+  if (section === 'about') renderAboutForm();
+  if (section === 'products') renderProductsList();
+  if (section === 'testimonials') renderTestimonialsList();
+  if (section === 'contact') renderContactForm();
+  if (section === 'dashboard') renderDashboard();
+}
+
+/* ─── Dashboard ─── */
+function renderDashboard() {
+  document.getElementById('dash-products-count').textContent = cmsData.products.length;
+  document.getElementById('dash-testimonials-count').textContent = cmsData.testimonials.length;
+  document.getElementById('dash-stats-count').textContent = cmsData.hero.stats.length;
+
+  const list = document.getElementById('dash-product-list');
+  list.innerHTML = cmsData.products.slice(0, 4).map((p, i) => `
+    <div class="product-list-item">
+      <div class="product-list-num">0${i+1}</div>
+      <div class="product-list-icon">☕</div>
+      <div class="product-list-info">
+        <div class="product-list-name">${p.name}</div>
+        <div class="product-list-origin">${p.origin}</div>
+      </div>
+      <span class="roast-badge roast-${p.roastLevel.toLowerCase().replace(' ','-').replace('-dark','').replace('medium','medium')}">${p.roastLevel}</span>
+    </div>
+  `).join('');
+}
+
+/* ─── Hero Form ─── */
+function renderHeroForm() {
+  const h = cmsData.hero;
+  document.getElementById('hero-est').value = h.est;
+  document.getElementById('hero-badge1').value = h.badge1;
+  document.getElementById('hero-badge2').value = h.badge2;
+  document.getElementById('hero-h1-1').value = h.h1_1;
+  document.getElementById('hero-h1-2').value = h.h1_2;
+  document.getElementById('hero-h1-3').value = h.h1_3;
+  document.getElementById('hero-watermark').value = h.watermark;
+
+  const statsList = document.getElementById('hero-stats-list');
+  statsList.innerHTML = h.stats.map((s, i) => `
+    <div style="display:grid;grid-template-columns:1fr 1.5fr;gap:0.75rem;align-items:end;">
+      <div class="form-group" style="margin:0;">
+        <label class="form-label">Stat ${i+1} — Nilai</label>
+        <input type="text" class="form-input" value="${s.value}" onchange="updateHeroStat(${i},'value',this.value)" placeholder="7" />
+      </div>
+      <div class="form-group" style="margin:0;">
+        <label class="form-label">Label</label>
+        <input type="text" class="form-input" value="${s.label}" onchange="updateHeroStat(${i},'label',this.value)" placeholder="Years Roasting" />
+      </div>
+    </div>
+  `).join('');
+}
+
+function updateHeroStat(idx, field, val) {
+  cmsData.hero.stats[idx][field] = val;
+}
+
+function collectHeroForm() {
+  cmsData.hero.est = document.getElementById('hero-est').value;
+  cmsData.hero.badge1 = document.getElementById('hero-badge1').value;
+  cmsData.hero.badge2 = document.getElementById('hero-badge2').value;
+  cmsData.hero.h1_1 = document.getElementById('hero-h1-1').value;
+  cmsData.hero.h1_2 = document.getElementById('hero-h1-2').value;
+  cmsData.hero.h1_3 = document.getElementById('hero-h1-3').value;
+  cmsData.hero.watermark = document.getElementById('hero-watermark').value;
+}
+
+/* ─── About Form ─── */
+function renderAboutForm() {
+  const a = cmsData.about;
+  document.getElementById('about-h2-1').value = a.h2_1;
+  document.getElementById('about-h2-2').value = a.h2_2;
+  document.getElementById('about-p1').value = a.p1;
+  document.getElementById('about-p2').value = a.p2;
+  document.getElementById('about-pullquote').value = a.pullquote;
+  document.getElementById('about-caption').value = a.caption;
+
+  aboutTags = [...a.tags];
+  renderTagsChips('about-tags-wrap', 'about-tags-input', aboutTags);
+}
+
+function collectAboutForm() {
+  cmsData.about.h2_1 = document.getElementById('about-h2-1').value;
+  cmsData.about.h2_2 = document.getElementById('about-h2-2').value;
+  cmsData.about.p1 = document.getElementById('about-p1').value;
+  cmsData.about.p2 = document.getElementById('about-p2').value;
+  cmsData.about.pullquote = document.getElementById('about-pullquote').value;
+  cmsData.about.caption = document.getElementById('about-caption').value;
+  cmsData.about.tags = [...aboutTags];
+}
+
+/* ─── Tags Input ─── */
+function renderTagsChips(wrapId, inputId, tagsArr) {
+  const wrap = document.getElementById(wrapId);
+  const input = document.getElementById(inputId);
+  // Remove existing chips
+  wrap.querySelectorAll('.tag-chip').forEach(c => c.remove());
+  // Add chips before input
+  tagsArr.forEach((tag, i) => {
+    const chip = document.createElement('div');
+    chip.className = 'tag-chip';
+    chip.innerHTML = `${tag}<span class="tag-chip-remove" onclick="removeTag('${wrapId}','${inputId}',${i})">×</span>`;
+    wrap.insertBefore(chip, input);
+  });
+}
+
+function removeTag(wrapId, inputId, idx) {
+  if (wrapId.includes('about')) {
+    aboutTags.splice(idx, 1);
+    renderTagsChips(wrapId, inputId, aboutTags);
+  } else {
+    productNotes.splice(idx, 1);
+    renderTagsChips(wrapId, inputId, productNotes);
+  }
+}
+
+function initTagsInput(wrapId, inputId, tagsArr) {
+  const input = document.getElementById(inputId);
+  if (!input) return;
+  input.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' || e.key === ',') {
+      e.preventDefault();
+      const val = this.value.replace(',','').trim();
+      if (val) {
+        tagsArr.push(val);
+        this.value = '';
+        renderTagsChips(wrapId, inputId, tagsArr);
+      }
+    }
+  });
+  document.getElementById(wrapId).addEventListener('click', () => input.focus());
+}
+
+/* ─── Products ─── */
+function renderProductsList() {
+  const list = document.getElementById('products-list');
+  if (!cmsData.products.length) {
+    list.innerHTML = '<div class="empty-state"><div class="empty-state-icon">☕</div>Belum ada produk. Tambah produk baru.</div>';
+    return;
+  }
+  list.innerHTML = cmsData.products.map((p, i) => `
+    <div class="product-list-item">
+      <div class="drag-handle" title="Drag untuk reorder">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/></svg>
+      </div>
+      <div class="product-list-num">0${i+1}</div>
+      <div class="product-list-icon">☕</div>
+      <div class="product-list-info">
+        <div class="product-list-name">${p.name}</div>
+        <div class="product-list-origin">${p.origin}</div>
+      </div>
+      <span class="roast-badge ${getRoastClass(p.roastLevel)}">${p.roastLevel}</span>
+      <div class="product-list-actions">
+        <button class="btn btn-secondary btn-xs" onclick="editProduct(${i})">Edit</button>
+        <button class="btn btn-danger btn-xs" onclick="deleteProduct(${i})">Hapus</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function getRoastClass(level) {
+  const map = { 'Light': 'roast-light', 'Medium': 'roast-medium', 'Medium-Dark': 'roast-medium-dark', 'Dark': 'roast-dark' };
+  return map[level] || 'roast-medium';
+}
+
+function openProductModal(editIdx) {
+  productNotes = [];
+  document.getElementById('pm-name').value = '';
+  document.getElementById('pm-id').value = '';
+  document.getElementById('pm-origin').value = '';
+  document.getElementById('pm-desc').value = '';
+  document.getElementById('pm-roast').value = 'Medium';
+  document.getElementById('product-edit-id').value = '';
+  document.getElementById('productModalTitle').textContent = 'Tambah Produk';
+  renderTagsChips('pm-notes-wrap', 'pm-notes-input', productNotes);
+  openModal('productModal');
+
+  // Auto-generate ID from name
+  document.getElementById('pm-name').addEventListener('input', function() {
+    if (!document.getElementById('product-edit-id').value) {
+      document.getElementById('pm-id').value = this.value.toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,'');
+    }
+  });
+}
+
+function editProduct(idx) {
+  const p = cmsData.products[idx];
+  productNotes = [...p.notes];
+  document.getElementById('pm-name').value = p.name;
+  document.getElementById('pm-id').value = p.id;
+  document.getElementById('pm-origin').value = p.origin;
+  document.getElementById('pm-desc').value = p.description;
+  document.getElementById('pm-roast').value = p.roastLevel;
+  document.getElementById('product-edit-id').value = idx;
+  document.getElementById('productModalTitle').textContent = 'Edit Produk';
+  renderTagsChips('pm-notes-wrap', 'pm-notes-input', productNotes);
+  openModal('productModal');
+}
+
+function saveProduct() {
+  const name = document.getElementById('pm-name').value.trim();
+  const id   = document.getElementById('pm-id').value.trim();
+  const origin = document.getElementById('pm-origin').value.trim();
+  const desc = document.getElementById('pm-desc').value.trim();
+  const roast = document.getElementById('pm-roast').value;
+  const editIdx = document.getElementById('product-edit-id').value;
+
+  if (!name || !id || !origin || !desc) { showToast('Mohon isi semua field wajib (*)','error'); return; }
+
+  const product = { id, name, origin, description: desc, roastLevel: roast, notes: [...productNotes] };
+
+  if (editIdx !== '') {
+    cmsData.products[parseInt(editIdx)] = product;
+    showToast('Produk berhasil diperbarui ✓', 'success');
+  } else {
+    cmsData.products.push(product);
+    showToast('Produk baru berhasil ditambah ✓', 'success');
+  }
+
+  saveData();
+  closeModal('productModal');
+  renderProductsList();
+  renderDashboard();
+}
+
+function deleteProduct(idx) {
+  if (!confirm(`Hapus produk "${cmsData.products[idx].name}"?`)) return;
+  cmsData.products.splice(idx, 1);
+  saveData();
+  renderProductsList();
+  renderDashboard();
+  showToast('Produk dihapus', 'success');
+}
+
+/* ─── Testimonials ─── */
+function renderTestimonialsList() {
+  const list = document.getElementById('testimonials-list');
+  if (!cmsData.testimonials.length) {
+    list.innerHTML = '<div class="empty-state"><div class="empty-state-icon">💬</div>Belum ada testimonial.</div>';
+    return;
+  }
+  list.innerHTML = cmsData.testimonials.map((t, i) => `
+    <div class="testimonial-list-item">
+      <div class="tl-avatar">${t.initial || t.name[0]}</div>
+      <div class="tl-info">
+        <div class="tl-header">
+          <div class="tl-name">${t.name}</div>
+          <div class="tl-loc">${t.location}</div>
+          <div style="margin-left:auto;font-size:0.75rem;color:#f59e0b;">${'★'.repeat(t.rating)}</div>
+        </div>
+        <div class="tl-review">${t.review}</div>
+        <div style="font-size:0.6875rem;color:var(--text-dim);margin-top:0.375rem;">${t.date}</div>
+      </div>
+      <div class="tl-actions">
+        <button class="btn btn-secondary btn-xs" onclick="editTestimonial(${i})">Edit</button>
+        <button class="btn btn-danger btn-xs" onclick="deleteTestimonial(${i})">Hapus</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+let currentRating = 5;
+
+function setStarRating(val) {
+  currentRating = val;
+  document.getElementById('tm-rating').value = val;
+  document.querySelectorAll('#tm-stars-input .star-btn').forEach((btn, i) => {
+    btn.classList.toggle('lit', i < val);
+  });
+}
+
+function openTestimonialModal() {
+  currentRating = 5;
+  setStarRating(5);
+  document.getElementById('tm-name').value = '';
+  document.getElementById('tm-location').value = '';
+  document.getElementById('tm-review').value = '';
+  document.getElementById('tm-date').value = '';
+  document.getElementById('testi-edit-id').value = '';
+  document.getElementById('testimonialModalTitle').textContent = 'Tambah Testimonial';
+  openModal('testimonialModal');
+}
+
+function editTestimonial(idx) {
+  const t = cmsData.testimonials[idx];
+  currentRating = t.rating;
+  setStarRating(t.rating);
+  document.getElementById('tm-name').value = t.name;
+  document.getElementById('tm-location').value = t.location;
+  document.getElementById('tm-review').value = t.review;
+  document.getElementById('tm-date').value = t.date;
+  document.getElementById('testi-edit-id').value = idx;
+  document.getElementById('testimonialModalTitle').textContent = 'Edit Testimonial';
+  openModal('testimonialModal');
+}
+
+function saveTestimonial() {
+  const name = document.getElementById('tm-name').value.trim();
+  const loc  = document.getElementById('tm-location').value.trim();
+  const rev  = document.getElementById('tm-review').value.trim();
+  const date = document.getElementById('tm-date').value.trim();
+  const rat  = parseInt(document.getElementById('tm-rating').value) || 5;
+  const editIdx = document.getElementById('testi-edit-id').value;
+
+  if (!name || !rev) { showToast('Nama dan review wajib diisi', 'error'); return; }
+
+  const testi = {
+    id: editIdx !== '' ? cmsData.testimonials[parseInt(editIdx)].id : String(Date.now()),
+    name, location: loc, rating: rat, review: rev, date: date || 'Baru saja',
+    initial: name[0].toUpperCase()
+  };
+
+  if (editIdx !== '') {
+    cmsData.testimonials[parseInt(editIdx)] = testi;
+    showToast('Testimonial berhasil diperbarui ✓', 'success');
+  } else {
+    cmsData.testimonials.push(testi);
+    showToast('Testimonial baru ditambah ✓', 'success');
+  }
+
+  saveData();
+  closeModal('testimonialModal');
+  renderTestimonialsList();
+}
+
+function deleteTestimonial(idx) {
+  if (!confirm(`Hapus testimonial dari "${cmsData.testimonials[idx].name}"?`)) return;
+  cmsData.testimonials.splice(idx, 1);
+  saveData();
+  renderTestimonialsList();
+  showToast('Testimonial dihapus', 'success');
+}
+
+/* ─── Contact Form ─── */
+function renderContactForm() {
+  const c = cmsData.contact;
+  document.getElementById('contact-wa').value = c.wa;
+  document.getElementById('contact-wa-label').value = c.waLabel;
+  document.getElementById('contact-address').value = c.address;
+  document.getElementById('contact-instagram').value = c.instagram;
+  document.getElementById('contact-tiktok').value = c.tiktok;
+  document.getElementById('contact-tokopedia').value = c.tokopedia;
+  document.getElementById('contact-tiktokshop').value = c.tiktokshop;
+  document.getElementById('contact-gofood').value = c.gofood;
+  document.getElementById('contact-linktree').value = c.linktree;
+}
+
+function collectContactForm() {
+  cmsData.contact.wa = document.getElementById('contact-wa').value.trim();
+  cmsData.contact.waLabel = document.getElementById('contact-wa-label').value.trim();
+  cmsData.contact.address = document.getElementById('contact-address').value.trim();
+  cmsData.contact.instagram = document.getElementById('contact-instagram').value.trim();
+  cmsData.contact.tiktok = document.getElementById('contact-tiktok').value.trim();
+  cmsData.contact.tokopedia = document.getElementById('contact-tokopedia').value.trim();
+  cmsData.contact.tiktokshop = document.getElementById('contact-tiktokshop').value.trim();
+  cmsData.contact.gofood = document.getElementById('contact-gofood').value.trim();
+  cmsData.contact.linktree = document.getElementById('contact-linktree').value.trim();
+}
+
+/* ─── Save All ─── */
+function saveAllData() {
+  const active = document.querySelector('.content-section.active');
+  if (active) {
+    const id = active.id.replace('section-','');
+    if (id === 'hero') collectHeroForm();
+    if (id === 'about') collectAboutForm();
+    if (id === 'contact') collectContactForm();
+  }
+  saveData();
+  showToast('Semua perubahan tersimpan ✓', 'success');
+}
+
+/* ─── Reset ─── */
+function resetToDefault() {
+  if (!confirm('Reset semua data ke default? Perubahan yang belum di-export akan hilang.')) return;
+  cmsData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+  saveData();
+  renderDashboard();
+  showToast('Data direset ke default', 'success');
+}
+
+/* ─── Export script.js ─── */
+function generateScriptJS() {
+  saveAllData();
+  const d = cmsData;
+
+  return `/* ═══════════════════════════════════════════════
+   DJALOE COFFEE ROASTERY — script.js
+   Generated by Djaloe CMS on ${new Date().toLocaleString('id-ID')}
+   ═══════════════════════════════════════════════ */
+
+/* ─── Data ─── */
+const products = ${JSON.stringify(d.products, null, 2)};
+
+const testimonials = ${JSON.stringify(d.testimonials, null, 2)};
+
+/* ─── CMS Content ─── */
+const cmsContent = ${JSON.stringify({
+  hero: d.hero,
+  about: d.about,
+  contact: d.contact
+}, null, 2)};
+
+/* ─── Scroll helper ─── */
+function scrollTo(id) {
+  const mobileMenu = document.getElementById('mobileMenu');
+  if (mobileMenu) mobileMenu.classList.remove('open');
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: 'smooth' });
+}
+
+/* ─── Theme Toggle ─── */
+let isDark = false;
+
+function toggleTheme() {
+  isDark = !isDark;
+  document.documentElement.classList.toggle('dark', isDark);
+  updateThemeIcons();
+}
+
+function updateThemeIcons() {
+  const moon = document.getElementById('iconMoon');
+  const sun = document.getElementById('iconSun');
+  const moonM = document.getElementById('iconMoonMobile');
+  const sunM = document.getElementById('iconSunMobile');
+  if (moon) moon.style.display = isDark ? 'none' : 'block';
+  if (sun)  sun.style.display  = isDark ? 'block' : 'none';
+  if (moonM) moonM.style.display = isDark ? 'none' : 'block';
+  if (sunM)  sunM.style.display  = isDark ? 'block' : 'none';
+}
+
+/* ─── Mobile Menu ─── */
+function toggleMobileMenu() {
+  const menu = document.getElementById('mobileMenu');
+  menu.classList.toggle('open');
+}
+
+/* ─── Navbar Scroll ─── */
+window.addEventListener('scroll', () => {
+  const navbar = document.getElementById('navbar');
+  if (navbar) {
+    navbar.classList.toggle('scrolled', window.scrollY > 60);
+  }
+});
+
+/* ─── Apply CMS Content to DOM ─── */
+function applyCMSContent() {
+  const h = cmsContent.hero;
+  const a = cmsContent.about;
+  const c = cmsContent.contact;
+
+  // Hero badge
+  const badgeEst = document.querySelector('.badge-text');
+  if (badgeEst) badgeEst.textContent = 'Est. ' + h.est;
+  const badgeSubs = document.querySelectorAll('.badge-sub');
+  if (badgeSubs[0]) badgeSubs[0].textContent = h.badge1;
+  if (badgeSubs[1]) badgeSubs[1].textContent = h.badge2;
+
+  // Hero H1
+  const h1s = document.querySelectorAll('.hero-h1');
+  if (h1s[0]) h1s[0].textContent = h.h1_1;
+  if (h1s[1]) h1s[1].textContent = h.h1_2;
+  if (h1s[2]) h1s[2].textContent = h.h1_3;
+
+  // Hero stats
+  const statValues = document.querySelectorAll('.stat-value');
+  const statLabels = document.querySelectorAll('.stat-label');
+  h.stats.forEach((s, i) => {
+    if (statValues[i]) statValues[i].textContent = s.value;
+    if (statLabels[i]) statLabels[i].textContent = s.label;
+  });
+
+  // Watermark
+  const wm = document.querySelector('.watermark');
+  if (wm) wm.textContent = h.watermark;
+
+  // About
+  const aboutH2s = document.querySelectorAll('.about .section-h2');
+  if (aboutH2s[0]) aboutH2s[0].textContent = a.h2_1;
+  if (aboutH2s[1]) { aboutH2s[1].textContent = a.h2_2; }
+
+  const aboutPs = document.querySelectorAll('.about-body p');
+  if (aboutPs[0]) aboutPs[0].textContent = a.p1;
+  if (aboutPs[1]) aboutPs[1].textContent = a.p2;
+
+  const pullQ = document.querySelector('.pull-quote-text');
+  if (pullQ) pullQ.textContent = a.pullquote;
+
+  const caption = document.querySelector('.about-caption');
+  if (caption) caption.textContent = a.caption;
+
+  const tagRow = document.querySelector('.tag-row');
+  if (tagRow) {
+    tagRow.innerHTML = a.tags.map(t => '<span class="vintage-tag">' + t + '</span>').join('');
+  }
+
+  // Contact
+  const waLink = document.querySelector('a[href*="wa.me"]');
+  if (waLink) {
+    waLink.href = 'https://wa.me/' + c.wa;
+    const waSub = waLink.querySelector('.contact-sub');
+    if (waSub) waSub.textContent = c.waLabel;
+  }
+
+  const addrSub = document.querySelector('.contact-item:not(.contact-item-link) .contact-sub');
+  if (addrSub) addrSub.textContent = c.address;
+
+  const igLink = document.querySelector('a[href*="instagram"]');
+  if (igLink) igLink.href = c.instagram;
+
+  const ttLink = document.querySelector('a[href*="tiktok.com/@"]');
+  if (ttLink) ttLink.href = c.tiktok;
+
+  const tkLink = document.querySelector('a[href*="tokopedia"]');
+  if (tkLink) tkLink.href = c.tokopedia;
+
+  const ttsLink = document.querySelector('.store-list a:nth-child(2)');
+  if (ttsLink) ttsLink.href = c.tiktokshop;
+
+  const gfLink = document.querySelector('a[href*="gofood"]');
+  if (gfLink) gfLink.href = c.gofood;
+
+  const ltLink = document.querySelector('a[href*="linktr.ee"]');
+  if (ltLink) ltLink.href = c.linktree;
+}
+
+/* ─── Render Products ─── */
+function getRoastClass(level) {
+  const map = {
+    'Light': 'roast-light',
+    'Medium': 'roast-medium',
+    'Medium-Dark': 'roast-medium-dark',
+    'Dark': 'roast-dark',
+  };
+  return map[level] || 'roast-medium';
+}
+
+function renderProducts() {
+  const grid = document.getElementById('productsGrid');
+  if (!grid) return;
+
+  grid.innerHTML = products.map((p, idx) => \`
+    <div class="product-card scroll-card" data-delay="\${idx * 0.1}">
+      <div class="product-img bg-\${p.id}">
+        <div class="product-vignette"></div>
+        <div class="product-number">No.\${String(idx + 1).padStart(2, '0')}</div>
+        <div class="product-roast-badge \${getRoastClass(p.roastLevel)}">\${p.roastLevel}</div>
+        <span class="product-icon">☕</span>
+        <div class="product-origin-label">\${p.origin}</div>
+      </div>
+      <div class="product-info">
+        <div class="product-origin-tag">\${p.origin}</div>
+        <h4 class="product-name">\${p.name}</h4>
+        <p class="product-desc">\${p.description}</p>
+        <div class="product-notes">
+          \${p.notes.map(n => \`<span class="product-note">\${n}</span>\`).join('')}
+        </div>
+      </div>
+    </div>
+  \`).join('');
+}
+
+/* ─── Render Testimonials ─── */
+function renderStars(n) {
+  return Array.from({ length: 5 }, (_, i) => \`
+    <svg class="\${i < n ? 'star-filled' : 'star-empty'}" width="14" height="14" viewBox="0 0 24 24">
+      <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+    </svg>
+  \`).join('');
+}
+
+function renderTestimonials() {
+  const grid = document.getElementById('testimonialsGrid');
+  if (!grid) return;
+
+  grid.innerHTML = testimonials.map((t, i) => \`
+    <div class="testimonial-card vintage-frame scroll-card" data-delay="\${i * 0.07}">
+      <div class="testimonial-quote">"</div>
+      <p class="testimonial-text">\${t.review}</p>
+      <div class="testimonial-footer">
+        <div class="testimonial-author">
+          <div class="author-avatar">\${t.initial}</div>
+          <div>
+            <div class="author-name">\${t.name}</div>
+            <div class="author-loc">\${t.location}</div>
+          </div>
+        </div>
+        <div class="testimonial-stars">\${renderStars(t.rating)}</div>
+      </div>
+      <div class="testimonial-date">\${t.date} · Google Maps</div>
+    </div>
+  \`).join('');
+}
+
+/* ─── Scroll Animations ─── */
+function initScrollAnimations() {
+  const heroEls = document.querySelectorAll('.fade-up, .fade-in');
+  heroEls.forEach(el => {
+    const delay = parseFloat(el.dataset.delay || 0);
+    setTimeout(() => {
+      el.classList.add('visible');
+    }, delay * 1000);
+  });
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const delay = parseFloat(entry.target.dataset.delay || 0);
+        setTimeout(() => {
+          entry.target.classList.add('visible');
+        }, delay * 1000);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '-50px 0px' });
+
+  document.querySelectorAll('.scroll-fade, .scroll-fade-alt').forEach(el => observer.observe(el));
+
+  const cardObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const delay = parseFloat(entry.target.dataset.delay || 0);
+        setTimeout(() => {
+          entry.target.classList.add('visible');
+        }, delay * 1000);
+        cardObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.05, rootMargin: '-30px 0px' });
+
+  document.querySelectorAll('.scroll-card').forEach(el => cardObserver.observe(el));
+}
+
+/* ─── Footer Year ─── */
+function setYear() {
+  const el = document.getElementById('year');
+  if (el) el.textContent = new Date().getFullYear();
+}
+
+/* ─── Init ─── */
+document.addEventListener('DOMContentLoaded', () => {
+  applyCMSContent();
+  renderProducts();
+  renderTestimonials();
+  setYear();
+
+  requestAnimationFrame(() => {
+    setTimeout(initScrollAnimations, 50);
+  });
+});
+`;
+}
+
+function downloadScriptJS() {
+  const content = generateScriptJS();
+  const blob = new Blob([content], { type: 'text/javascript' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'script.js';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('script.js berhasil didownload ✓', 'success');
+}
+
+function refreshPreview() {
+  const preview = document.getElementById('export-preview');
+  const content = generateScriptJS();
+  preview.textContent = content.slice(0, 2000) + '\n\n... (dan seterusnya)';
+}
+
+/* ─── Modal ─── */
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// Close on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', function(e) {
+    if (e.target === this) this.classList.remove('open');
+  });
+});
+
+/* ─── Toast ─── */
+function showToast(msg, type = 'success') {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.innerHTML = `<span class="toast-icon">${type === 'success' ? '✓' : '✕'}</span>${msg}`;
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 3000);
+}
+
+/* ─── Init ─── */
+loadData();
+renderDashboard();
+
+// Init tags inputs after DOM ready
+setTimeout(() => {
+  initTagsInput('about-tags-wrap', 'about-tags-input', aboutTags);
+  initTagsInput('pm-notes-wrap', 'pm-notes-input', productNotes);
+}, 100);
+</script>
+</body>
+</html>
+`;
